@@ -1,6 +1,6 @@
 
 import getdata from '@/app/api/getdata'
-import React from 'react'
+import React, { Suspense } from 'react'
 import {
     Box,
     Container,
@@ -10,7 +10,7 @@ import {
 
 import ProductCard from '@/app/components/ProductCard'
 
-export default async function Page({ params }) {
+async function CategoryPage({ params }) {
 
     const { slug } = await params
 
@@ -46,8 +46,7 @@ export default async function Page({ params }) {
                 >
                     {products.length} Products
                 </Typography>
-           
-           
+
             </Box>
 
             <Grid container spacing={{ xs: 2, md: 3 }}>
@@ -80,5 +79,22 @@ export default async function Page({ params }) {
             )}
 
         </Container>
+    )
+}
+
+export default function Page({ params }) {
+
+    return (
+        <Suspense
+            fallback={
+                <Container maxWidth="xl" sx={{ pt: 18, pb: 8 }}>
+                    <Typography color="#78716C">
+                        Loading products...
+                    </Typography>
+                </Container>
+            }
+        >
+            <CategoryPage params={params} />
+        </Suspense>
     )
 }
