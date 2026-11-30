@@ -19,6 +19,7 @@ export default function page() {
             <CardHomePart3 />
             <ShopIcons />
             <Slider/>
+            
         </>
     )
 }

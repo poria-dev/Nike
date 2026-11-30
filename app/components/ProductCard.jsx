@@ -62,6 +62,11 @@ export default function ProductCard({ product }) {
                 }}
             >
 
+
+
+            
+            
+
                 <Link
                     href={`/product/${product.slug}`}
                     style={{

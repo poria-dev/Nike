@@ -47,6 +47,7 @@ export default async function Page({ params }) {
                     {products.length} Products
                 </Typography>
            
+           
             </Box>
 
             <Grid container spacing={{ xs: 2, md: 3 }}>
