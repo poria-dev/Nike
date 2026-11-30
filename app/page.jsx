@@ -13,13 +13,14 @@ export default function page() {
         <>
             <Header />
             <Navar1 />
+            
             <Hero />
             <CardHome />
             <CardHomePart2 />
             <CardHomePart3 />
             <ShopIcons />
             <Slider/>
-            
+
         </>
     )
 }
