@@ -18,10 +18,11 @@ import {
     ListItem,
     Stack,
     IconButton,
-    Button
+    Button,
+    Typography
 } from '@mui/material'
 
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { motion } from "motion/react"
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -31,7 +32,60 @@ export default function Header() {
 
     const [activeMenu, setActiveMenu] = useState(null)
     const [mobileMenu, setMobileMenu] = useState(false)
+    const [searchopen, setSearchopen] = useState(false)
+    const [val, setVal] = useState('')
+    const [value, setValue] = useState([])
+    const searchInputRef = useRef(null)
     const route = useRouter()
+
+    useEffect(() => {
+
+        if (!searchopen) return
+
+        const handleEscape = (e) => {
+            if (e.key === 'Escape') {
+                setSearchopen(false)
+            }
+        }
+
+        const previousOverflow = document.body.style.overflow
+
+        document.body.style.overflow = 'hidden'
+
+        document.addEventListener('keydown', handleEscape)
+
+        searchInputRef.current?.focus()
+
+        fetch('https://6ae09124be3bc8fead9777f8.mockapi.io/productsShop')
+            .then(res => res.json())
+            .then(data => setValue(data))
+            .catch(error => console.log(error))
+
+        return () => {
+            document.body.style.overflow = previousOverflow
+            document.removeEventListener('keydown', handleEscape)
+        }
+
+    }, [searchopen])
+
+
+    const filteredProducts = value.filter(item =>
+        item.title?.toLowerCase().includes(val.trim().toLowerCase()) ||
+        item.slug?.toLowerCase().includes(val.trim().toLowerCase())
+    )
+
+
+    const handleSearch = (product) => {
+
+        if (!product) return
+
+        route.push(`/${product.slug}`)
+
+        setSearchopen(false)
+        setVal('')
+
+    }
+
 
     const menuData = {
         men: {
@@ -79,6 +133,7 @@ export default function Header() {
         }
     }
 
+
     const getCategoryLink = (item) => {
 
         if (item.startsWith('View All')) {
@@ -91,6 +146,7 @@ export default function Header() {
 
         return `/category/${encodeURIComponent(item)}`
     }
+
 
     return (
         <Box
@@ -227,27 +283,33 @@ export default function Header() {
                 }}
             >
 
-                <Box sx={{
-                    display: { xs: "none", md: "flex" },
-                    alignItems: "center",
-                    background: "#F5F5F4",
-                    borderRadius: "50px",
-                    px: 1.8,
-                    width: { md: '145px', lg: "185px" },
-                    height: "40px",
-                    border: "1px solid transparent",
-                    '&:focus-within': {
-                        borderColor: '#A8A29E',
-                        background: '#fff',
-                    }
-                }}>
+                <Box
+                    onClick={() => setSearchopen(true)}
+                    sx={{
+                        display: { xs: "none", md: "flex" },
+                        alignItems: "center",
+                        background: "#F5F5F4",
+                        borderRadius: "50px",
+                        px: 1.8,
+                        width: { md: '145px', lg: "185px" },
+                        height: "40px",
+                        border: "1px solid transparent",
+                        cursor: 'pointer',
+                        '&:focus-within': {
+                            borderColor: '#A8A29E',
+                            background: '#fff',
+                        }
+                    }}
+                >
                     <Search sx={{ color: "#78716C", fontSize: 20 }} />
 
                     <Input
                         disableUnderline
                         placeholder="Search..."
+                        readOnly
                         sx={{ ml: 1, width: "100%", fontSize: "13px" }}
                     />
+
                 </Box>
 
                 <IconButton
@@ -280,29 +342,34 @@ export default function Header() {
 
             </Stack>
 
-            <Box sx={{
-                display: { xs: "flex", md: "none" },
-                width: "100%",
-                order: 3,
-                mt: 1,
-                mb: 0.5,
-                alignItems: "center",
-                background: "#F0EFEC",
-                borderRadius: "12px",
-                px: 2,
-                height: "44px",
-                border: "1px solid transparent",
-                transition: ".2s",
-                '&:focus-within': {
-                    borderColor: '#A8A29E',
-                    background: '#fff',
-                }
-            }}>
+            <Box
+                onClick={() => setSearchopen(true)}
+                sx={{
+                    display: { xs: "flex", md: "none" },
+                    width: "100%",
+                    order: 3,
+                    mt: 1,
+                    mb: 0.5,
+                    alignItems: "center",
+                    background: "#F0EFEC",
+                    borderRadius: "12px",
+                    px: 2,
+                    height: "44px",
+                    border: "1px solid transparent",
+                    transition: ".2s",
+                    cursor: 'pointer',
+                    '&:focus-within': {
+                        borderColor: '#A8A29E',
+                        background: '#fff',
+                    }
+                }}
+            >
                 <Search sx={{ color: "#78716C", fontSize: 23 }} />
 
                 <Input
                     disableUnderline
                     placeholder="Search products, shoes, clothing..."
+                    readOnly
                     sx={{
                         ml: 1.5,
                         width: "100%",
@@ -314,6 +381,8 @@ export default function Header() {
                     }}
                 />
             </Box>
+
+            {/* Desktop Menu */}
 
             <Box sx={{
                 position: 'absolute',
@@ -436,6 +505,8 @@ export default function Header() {
                 )}
             </Box>
 
+            {/* Mobile Menu */}
+
             <Box sx={{
                 display: { xs: 'block', md: 'none' },
                 position: 'absolute',
@@ -545,6 +616,474 @@ export default function Header() {
 
                 </Stack>
             </Box>
+
+            {/* Search */}
+
+
+            {searchopen && (
+                <Box
+                    sx={{
+                        position: 'fixed',
+                        inset: 0,
+                        width: '100%',
+                        height: '100dvh',
+                        zIndex: 100001,
+                        background: '#FAFAF9',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        overflowY: 'auto',
+                    }}
+                >
+
+                    {/* Header */}
+
+                    <Stack
+                        direction="row"
+                        alignItems="center"
+                        justifyContent="space-between"
+                        sx={{
+                            height: 76,
+                            px: { xs: 2.5, md: 6 },
+                            borderBottom: '1px solid #E7E5E4',
+                            flexShrink: 0,
+                        }}
+                    >
+
+
+                        <IconButton
+                            onClick={() => {
+                                setSearchopen(false)
+                                setVal('')
+                            }}
+                            sx={{
+                                width: 40,
+                                height: 40,
+                                color: '#44403C',
+                                border: '1px solid #E7E5E4',
+                                borderRadius: '50%',
+                                transition: '.25s',
+                                mt: 2,
+                                '&:hover': {
+                                    background: '#292524',
+                                    color: '#fff',
+                                    borderColor: '#292524',
+                                    transform: 'rotate(90deg)',
+                                }
+                            }}
+                        >
+                            <Close sx={{ fontSize: 19 }} />
+                        </IconButton>
+                    </Stack>
+
+                    {/* Search Content */}
+
+                    <Box
+                        sx={{
+                            width: '100%',
+                            maxWidth: 900,
+                            mx: 'auto',
+                            mt: { xs: 6, md: 9 },
+                            px: { xs: 2.5, md: 4 },
+                            pb: 6,
+                            boxSizing: 'border-box',
+                        }}
+                    >
+
+                        <Typography
+                            sx={{
+                                fontSize: { xs: 28, md: 42 },
+                                fontWeight: 800,
+                                color: '#292524',
+                                letterSpacing: '-1.5px',
+                                mb: 1,
+                            }}
+                        >
+                            Find your next favorite.
+                        </Typography>
+
+                        <Typography
+                            sx={{
+                                fontSize: 14,
+                                color: '#A8A29E',
+                                mb: 4,
+                            }}
+                        >
+                            Search products, collections and more.
+                        </Typography>
+
+                        {/* Input */}
+
+                        <Stack
+                            direction="row"
+                            alignItems="center"
+                            sx={{
+                                height: 62,
+                                px: 2.5,
+                                gap: 2,
+                                background: '#fff',
+                                border: '1px solid #E7E5E4',
+                                borderRadius: '10px',
+                                transition: '.25s ease',
+                                '&:focus-within': {
+                                    borderColor: '#292524',
+                                    boxShadow: '0 5px 18px rgba(41,37,36,0.045)',
+                                }
+                            }}
+                        >
+                            <Search
+                                sx={{
+                                    fontSize: 24,
+                                    color: '#78716C',
+                                    flexShrink: 0,
+                                    mt: 2
+                                }}
+                            />
+
+                            <Input
+                                inputRef={searchInputRef}
+                                autoFocus
+                                fullWidth
+                                disableUnderline
+                                placeholder="What are you looking for?"
+                                value={val}
+                                onChange={(e) => setVal(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        handleSearch(filteredProducts[0])
+                                    }
+                                }}
+                                sx={{
+                                    fontSize: { xs: 15, md: 17 },
+                                    color: '#292524',
+                                    '& input::placeholder': {
+                                        color: '#A8A29E',
+                                        opacity: 1,
+                                    }
+                                }}
+                            />
+
+                            {val && (
+                                <IconButton
+                                    onClick={() => setVal('')}
+                                    size="small"
+                                    sx={{
+                                        color: '#A8A29E',
+                                        '&:hover': {
+                                            color: '#292524',
+                                            borderRadius: "full",
+                                            background: '#F5F5F4',
+                                        }
+                                    }}
+                                >
+                                    <Close sx={{ fontSize: 18 , borderRadius:"full" }} />
+                                </IconButton>
+                            )}
+
+                        </Stack>
+
+                        {/* Search Results */}
+
+                        <Box sx={{ mt: 5 }}>
+
+                            {val.trim() ? (
+
+                                <>
+
+                                    <Stack
+                                        direction="row"
+                                        alignItems="center"
+                                        justifyContent="space-between"
+                                        sx={{ mb: 2.5 }}
+                                    >
+                                        <Typography
+                                            sx={{
+                                                fontSize: 11,
+                                                fontWeight: 900,
+                                                color: '#78716C',
+                                                letterSpacing: 1.5,
+                                            }}
+                                        >
+                                            SEARCH RESULTS
+                                        </Typography>
+
+                                    </Stack>
+
+                                    {filteredProducts.length > 0 ? (
+
+                                        <Stack
+                                            divider={
+                                                <Box
+                                                    sx={{
+                                                        borderBottom: '1px solid #E7E5E4',
+                                                        mx: 1,
+                                                    }}
+                                                />
+                                            }
+                                        >
+
+                                            {filteredProducts.slice(0, 6).map((product, index) => (
+
+                                                <motion.div
+                                                    key={product.id}
+                                                    initial={{ opacity: 0, y: 8 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    transition={{
+                                                        duration: 0.25,
+                                                        delay: index * 0.035,
+                                                    }}
+                                                >
+
+                                                    <Box
+                                                        onClick={() => handleSearch(product)}
+                                                        sx={{
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            gap: { xs: 2, md: 3 },
+                                                            px: 1.5,
+                                                            py: 1.5,
+                                                            borderRadius: '9px',
+                                                            cursor: 'pointer',
+                                                            transition: '.25s ease',
+                                                            '&:hover': {
+                                                                background: '#F0EFEC',
+                                                            },
+                                                            '&:hover .product-title': {
+                                                                color: '#78716C',
+                                                            },
+                                                            '&:hover .product-arrow': {
+                                                                opacity: 1,
+                                                                transform: 'translateX(0)',
+                                                            },
+                                                        }}
+                                                    >
+
+                                                        {/* Product Image */}
+
+                                                        <Box
+                                                            sx={{
+                                                                width: { xs: 68, md: 82 },
+                                                                height: { xs: 68, md: 82 },
+                                                                flexShrink: 0,
+                                                                borderRadius: '7px',
+                                                                background: '#F0EFEC',
+                                                                overflow: 'hidden',
+                                                            }}
+                                                        >
+                                                            <Box
+                                                                component="img"
+                                                                src={
+                                                                    product.gallery?.[0] ||
+                                                                    product.colors?.[0]?.images?.[0] ||
+                                                                    product.image ||
+                                                                    ''
+                                                                }
+                                                                alt={product.title}
+                                                                sx={{
+                                                                    width: '100%',
+                                                                    height: '100%',
+                                                                    objectFit: 'contain',
+                                                                    mixBlendMode: 'multiply',
+                                                                    transition: '.35s',
+                                                                    '&:hover': {
+                                                                        transform: 'scale(1.07)',
+                                                                    }
+                                                                }}
+                                                            />
+                                                        </Box>
+
+                                                        {/* Product Info */}
+
+                                                        <Box sx={{ flex: 1, minWidth: 0 }}>
+
+                                                            <Typography
+                                                                className="product-title"
+                                                                sx={{
+                                                                    fontSize: { xs: 13, md: 15 },
+                                                                    fontWeight: 800,
+                                                                    color: '#292524',
+                                                                    transition: '.2s',
+                                                                    overflow: 'hidden',
+                                                                    textOverflow: 'ellipsis',
+                                                                    whiteSpace: 'nowrap',
+                                                                }}
+                                                            >
+                                                                {product.title}
+                                                            </Typography>
+
+                                                            <Typography
+                                                                sx={{
+                                                                    fontSize: 12,
+                                                                    color: '#A8A29E',
+                                                                    mt: 0.7,
+                                                                    textTransform: 'capitalize',
+                                                                }}
+                                                            >
+                                                                {product.category || 'Collection'}
+                                                            </Typography>
+
+                                                        </Box>
+
+                                                        {/* Price & Arrow */}
+
+                                                        <Stack
+                                                            direction="row"
+                                                            alignItems="center"
+                                                            gap={{ xs: 1, md: 2 }}
+                                                            flexShrink={0}
+                                                        >
+
+                                                            <Typography
+                                                                sx={{
+                                                                    fontSize: { xs: 12, md: 14 },
+                                                                    fontWeight: 800,
+                                                                    color: '#292524',
+                                                                    whiteSpace: 'nowrap',
+                                                                }}
+                                                            >
+                                                                {product.currency || '$'}{product.price}
+                                                            </Typography>
+
+                                                            <Box
+                                                                className="product-arrow"
+                                                                sx={{
+                                                                    display: { xs: 'none', sm: 'flex' },
+                                                                    alignItems: 'center',
+                                                                    justifyContent: 'center',
+                                                                    width: 30,
+                                                                    height: 30,
+                                                                    borderRadius: '50%',
+                                                                    background: '#fff',
+                                                                    color: '#292524',
+                                                                    opacity: 0,
+                                                                    transform: 'translateX(-5px)',
+                                                                    transition: '.25s',
+                                                                }}
+                                                            >
+                                                                <ArrowBack
+                                                                    sx={{
+                                                                        fontSize: 17,
+                                                                        transform: 'rotate(180deg)',
+                                                                    }}
+                                                                />
+                                                            </Box>
+
+                                                        </Stack>
+
+                                                    </Box>
+
+                                                </motion.div>
+
+                                            ))}
+
+                                        </Stack>
+
+                                    ) : (
+
+                                        <Box
+                                            sx={{
+                                                py: 7,
+                                                textAlign: 'center',
+                                                borderTop: '1px solid #E7E5E4',
+                                            }}
+                                        >
+                                            <Search
+                                                sx={{
+                                                    fontSize: 32,
+                                                    color: '#D6D3D1',
+                                                    mb: 1.5,
+                                                }}
+                                            />
+
+                                            <Typography
+                                                sx={{
+                                                    fontSize: 15,
+                                                    fontWeight: 800,
+                                                    color: '#44403C',
+                                                }}
+                                            >
+                                                No products found
+                                            </Typography>
+
+                                            <Typography
+                                                sx={{
+                                                    fontSize: 13,
+                                                    color: '#A8A29E',
+                                                    mt: 0.7,
+                                                }}
+                                            >
+                                                Try another keyword
+                                            </Typography>
+                                        </Box>
+
+                                    )}
+
+                                </>
+
+                            ) : (
+
+                                /* Popular Searches */
+
+                                <Box>
+
+                                    <Typography
+                                        sx={{
+                                            fontSize: 11,
+                                            fontWeight: 900,
+                                            color: '#78716C',
+                                            letterSpacing: 1.5,
+                                            mb: 2.5,
+                                        }}
+                                    >
+                                        POPULAR SEARCHES
+                                    </Typography>
+
+                                    <Stack
+                                        direction="row"
+                                        flexWrap="wrap"
+                                        gap={1}
+                                    >
+
+                                        {['Air Max', 'Running', 'Lifestyle', 'Training', 'Jackets'].map(item => (
+
+                                            <Box
+                                                key={item}
+                                                onClick={() => setVal(item)}
+                                                sx={{
+                                                    px: 2,
+                                                    py: 1.1,
+                                                    border: '1px solid #E7E5E4',
+                                                    borderRadius: '50px',
+                                                    color: '#57534E',
+                                                    fontSize: 12,
+                                                    fontWeight: 600,
+                                                    cursor: 'pointer',
+                                                    background: 'transparent',
+                                                    transition: '.2s',
+                                                    '&:hover': {
+                                                        background: '#292524',
+                                                        borderColor: '#292524',
+                                                        color: '#fff',
+                                                    }
+                                                }}
+                                            >
+                                                {item}
+                                            </Box>
+
+                                        ))}
+
+                                    </Stack>
+
+                                </Box>
+
+                            )}
+
+                        </Box>
+
+                    </Box>
+
+                </Box>
+            )}
+
 
         </Box>
     )

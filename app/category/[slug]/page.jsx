@@ -9,6 +9,7 @@ import {
 } from '@mui/material'
 
 import ProductCard from '@/app/components/ProductCard'
+import Loading from '@/app/loading'
 
 async function CategoryPage({ params }) {
 
@@ -51,7 +52,7 @@ async function CategoryPage({ params }) {
 
             <Grid container spacing={{ xs: 2, md: 3 }}>
 
-                {products.map((product) => (
+                {products && products.map((product) => (
 
                     <Grid
                         key={product.id}
@@ -88,9 +89,7 @@ export default function Page({ params }) {
         <Suspense
             fallback={
                 <Container maxWidth="xl" sx={{ pt: 18, pb: 8 }}>
-                    <Typography color="#78716C">
-                        Loading products...
-                    </Typography>
+                    <Loading />
                 </Container>
             }
         >

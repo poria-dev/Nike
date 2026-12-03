@@ -27,7 +27,7 @@ export default function ProductCard({ product }) {
     return (
         <motion.div
             initial={{
-                y: 60,
+                y: 100,
                 opacity: 0
             }}
             whileInView={{

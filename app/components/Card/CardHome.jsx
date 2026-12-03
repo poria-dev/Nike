@@ -56,7 +56,7 @@ export default function CardHome() {
                         <motion.div
 
                             initial={{
-                                y: -100,
+                                y: 100,
                                 opacity: 0
                             }}
 
