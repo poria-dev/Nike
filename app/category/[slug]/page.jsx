@@ -10,6 +10,7 @@ import {
 
 import ProductCard from '@/app/components/ProductCard'
 import Loading from '@/app/loading'
+import ProductList from '@/app/components/ProductList'
 
 async function CategoryPage({ params }) {
 
@@ -50,22 +51,11 @@ async function CategoryPage({ params }) {
 
             </Box>
 
-            <Grid container spacing={{ xs: 2, md: 3 }}>
-
-                {products && products.map((product) => (
-
-                    <Grid
-                        key={product.id}
-                        size={{ xs: 6, sm: 4, md: 3 }}
-                    >
-
-                        <ProductCard product={product} />
-
-                    </Grid>
-
-                ))}
-
-            </Grid>
+            <ProductList
+                products={products}
+                url={url}
+                slug={slug}
+            />
 
             {products.length === 0 && (
 
