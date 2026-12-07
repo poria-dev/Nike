@@ -64,11 +64,11 @@ export default function ProductCard({ product }) {
 
 
 
-            
-            
+
+
 
                 <Link
-                    href={`/product/${product.slug}`}
+                    href={`/products/${product.slug}`}
                     style={{
                         textDecoration: 'none',
                         display: 'block'
@@ -172,7 +172,7 @@ export default function ProductCard({ product }) {
                 >
 
                     <Link
-                        href={`/product/${product.slug}`}
+                        href={`/products/${product.slug}`}
                         style={{
                             textDecoration: 'none',
                             color: 'inherit',

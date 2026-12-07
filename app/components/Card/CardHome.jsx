@@ -3,6 +3,7 @@ import { Box, Button, Card, CardMedia, Typography } from '@mui/material'
 import Image from 'next/image'
 import React, { useEffect, useState } from 'react'
 import { easeInOut, motion } from "motion/react"
+import Link from 'next/link'
 
 export default function CardHome() {
 
@@ -15,66 +16,66 @@ export default function CardHome() {
 
     return (
         <Box sx={{ width: '100%', px: { xs: 2, md: 5 }, mt: { xs: 6, md: 10 }, mb: 10 }}>
+            <motion.div
 
-            <Box sx={{ mb: 4 }}>
-                <Typography
-                    variant='h3'
-                    sx={{
-                        fontWeight: 900,
-                        letterSpacing: '-2px',
-                        fontSize: { xs: '2rem', md: '3.2rem' },
-                        color: '#111',
-                        textTransform: 'uppercase'
-                    }}
-                >
-                    Shop Nike Black Friday Days
-                </Typography>
+                initial={{
+                    y: 100,
+                    opacity: 0
+                }}
 
-                <Typography sx={{ color: '#777', mt: 1, fontSize: '14px' }}>
-                    Discover the latest collections and exclusive offers.
-                </Typography>
-            </Box>
+                whileInView={{
+                    y: 0,
+                    opacity: 1
+                }}
 
-            <Box sx={{
-                display: 'grid',
-                gridTemplateColumns: {
-                    xs: 'repeat(3, 85%)',
-                    sm: 'repeat(3, 1fr)'
-                },
-                gap: { xs: 2, md: 3 },
-                overflowX: { xs: 'auto', sm: 'visible' },
-                scrollSnapType: { xs: 'x mandatory', sm: 'none' },
-                scrollBehavior: 'smooth',
-                pb: 2,
-                '&::-webkit-scrollbar': {
-                    display: 'none'
-                },
-                scrollbarWidth: 'none'
-            }}>
-                {status && status.slice(0, 3).map((val, index) => {
-                    return (
-                        <motion.div
+                transition={{
+                    duration: 0.3,
+                    
+                }}
 
-                            initial={{
-                                y: 100,
-                                opacity: 0
-                            }}
+                viewport={{
+                    once: true
+                }}
 
-                            whileInView={{
-                                y: 0,
-                                opacity: 1
-                            }}
+            >
+                <Box sx={{ mb: 4 }}>
+                    <Typography
+                        variant='h3'
+                        sx={{
+                            fontWeight: 900,
+                            letterSpacing: '-2px',
+                            fontSize: { xs: '2rem', md: '3.2rem' },
+                            color: '#111',
+                            textTransform: 'uppercase'
+                        }}
+                    >
+                        Shop Nike Black Friday Days
+                    </Typography>
 
-                            transition={{
-                                duration: 0.3,
-                                delay: index * 0.7000000
-                            }}
+                    <Typography sx={{ color: '#777', mt: 1, fontSize: '14px' }}>
+                        Discover the latest collections and exclusive offers.
+                    </Typography>
+                </Box>
 
-                            viewport={{
-                                once: true
-                            }}
+                <Box sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                        xs: 'repeat(3, 85%)',
+                        sm: 'repeat(3, 1fr)'
+                    },
+                    gap: { xs: 2, md: 3 },
+                    overflowX: { xs: 'auto', sm: 'visible' },
+                    scrollSnapType: { xs: 'x mandatory', sm: 'none' },
+                    scrollBehavior: 'smooth',
+                    pb: 2,
+                    '&::-webkit-scrollbar': {
+                        display: 'none'
+                    },
+                    scrollbarWidth: 'none'
+                }}>
+                    {status && status.slice(0, 3).map((val, index) => {
+                        return (
 
-                        >
                             <Card
                                 key={val.id}
                                 sx={{
@@ -160,15 +161,16 @@ export default function CardHome() {
                                                 boxShadow: 'none'
                                             }}
                                         >
-                                            Shop Now
+                                            <Link href={"category" + "/" + val.category}>Shop Now</Link>
                                         </Button>
                                     </Box>
                                 </CardMedia>
                             </Card>
-                        </motion.div>
-                    )
-                })}
-            </Box>
+
+                        )
+                    })}
+                </Box>
+            </motion.div>
         </Box>
     )
 }

@@ -79,7 +79,7 @@ export default function Header() {
 
         if (!product) return
 
-        route.push(`/${product.slug}`)
+        route.push(`/products/${product.slug}`)
 
         setSearchopen(false)
         setVal('')
@@ -775,7 +775,7 @@ export default function Header() {
                                         }
                                     }}
                                 >
-                                    <Close sx={{ fontSize: 18 , borderRadius:"full" }} />
+                                    <Close sx={{ fontSize: 18, borderRadius: "full" }} />
                                 </IconButton>
                             )}
 

@@ -4,6 +4,7 @@
 import Image from 'next/image'
 import React from 'react'
 import { Box, Typography, Button } from '@mui/material'
+import Link from 'next/link'
 
 export default function Hero() {
     return (
@@ -70,7 +71,7 @@ export default function Hero() {
                     New styles added.
                 </Typography>
 
-                <Button
+                <Button href="/category/all"
                     variant="contained"
                     sx={{
                         mt: 3,

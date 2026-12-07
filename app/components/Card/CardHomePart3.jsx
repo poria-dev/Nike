@@ -3,6 +3,7 @@ import { Box, Button, Card, CardMedia, Typography } from '@mui/material'
 import Image from 'next/image'
 import React, { useEffect, useState } from 'react'
 import { easeInOut, motion } from "motion/react"
+import Link from 'next/link'
 export default function CardHomePart3() {
     const [status, setStatus] = useState(null)
     useEffect(() => {
@@ -81,7 +82,7 @@ export default function CardHomePart3() {
                                     height: '100%'
                                 }}>
                                     <Image
-                                        src={val.avatar}
+                                        src="/b.png"
                                         alt={val.id}
                                         fill
                                         sizes="(max-width: 600px) 100vw, (max-width: 1200px) 50vw, 50vw"
@@ -111,7 +112,7 @@ export default function CardHomePart3() {
                                         alignItems: 'center',
                                         textAlign: 'center',
                                         px: 2,
-                                        pb:8
+                                        pb: 8
                                     }}>
                                         <Typography sx={{
                                             color: '#fff',
@@ -166,7 +167,7 @@ export default function CardHomePart3() {
                                                     }
                                                 }}
                                             >
-                                                Shop Adults
+                                                <Link href={"category" + "/" + val.category}>Shop Adults</Link>
                                             </Button>
 
                                             <Button
@@ -184,7 +185,8 @@ export default function CardHomePart3() {
                                                     }
                                                 }}
                                             >
-                                                Shop Kids
+                                                <Link href={"category" + "/" + val.slug}>Shop Kids</Link>
+
                                             </Button>
                                         </Box>
                                     </Box>

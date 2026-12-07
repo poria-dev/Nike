@@ -3,6 +3,7 @@ import { Box, Button, Card, CardMedia, Typography } from '@mui/material'
 import Image from 'next/image'
 import React, { useEffect, useState } from 'react'
 import { easeInOut, motion } from "motion/react"
+import Link from 'next/link'
 export default function CardHomePart2() {
     const [status, setStatus] = useState(null)
     useEffect(() => {
@@ -175,7 +176,7 @@ export default function CardHomePart2() {
                                                 }
                                             }}
                                         >
-                                            Shop Now
+                                            <Link href={"category" + "/" + val.category}>Shop Now</Link>
                                         </Button>
                                     </Box>
                                 </CardMedia>
