@@ -626,7 +626,7 @@ export default function Footer() {
                                 color: '#707070'
                             }}
                         >
-                            © {new Date().getFullYear()} Nike. All rights reserved.
+                            © Nike. All rights reserved.
                         </Typography>
 
                         <Box
