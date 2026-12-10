@@ -69,7 +69,7 @@ export default function ShopIcons() {
                         }}
                         transition={{
                             duration: 0.5,
-                            delay: index * 0.15,
+                            delay: index * 0.09999,
                             ease: "easeOut"
                         }}
                         style={{
