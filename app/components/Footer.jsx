@@ -163,7 +163,8 @@ export default function Footer() {
                 borderTop: '1px solid #E7E5E4',
                 color: '#111',
                 mt: 8,
-                overflow: 'hidden'
+                overflow: 'hidden',
+                mx: "auto"
             }}
         >
             <Container

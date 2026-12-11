@@ -154,7 +154,7 @@ export default function Hero() {
         return (
             <Box
                 sx={{
-                    minHeight: { xs: 650, md: 700 },
+                    minHeight: { xs: 620, md: 700 },
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -192,7 +192,10 @@ export default function Hero() {
                         bgcolor: '#111',
                         color: '#fff',
                         px: 4,
-                        borderRadius: 0
+                        borderRadius: 0,
+                        '&:hover': {
+                            bgcolor: '#333'
+                        }
                     }}
                 >
                     Try Again
@@ -209,7 +212,7 @@ export default function Hero() {
             ref={sliderRef}
             sx={{
                 width: '100%',
-                pt: { xs: '110px', md: '25px' },
+                pt: { xs: '100px', md: '25px' },
                 pb: { xs: 2, md: 3 },
                 px: { xs: 1, sm: 2, md: 3 },
                 bgcolor: '#EAEAE6'
@@ -268,7 +271,7 @@ export default function Hero() {
                                 sx={{
                                     width: '100%',
                                     height: {
-                                        xs: 'min(720px, calc(100svh - 110px))',
+                                        xs: 'min(720px, calc(100svh - 100px))',
                                         sm: 'min(780px, 80svh)',
                                         md: 'min(820px, 82svh)'
                                     },
@@ -296,14 +299,19 @@ export default function Hero() {
                                         },
                                         flexDirection: 'column',
                                         justifyContent: 'center',
-                                        alignItems: 'flex-start',
-                                        px: { md: 4, lg: 7, xl: 9 },
-                                        pt: 4,
-                                        pb: 9,
+                                        alignItems: 'stretch',
+                                        px: {
+                                            md: 4,
+                                            lg: 6,
+                                            xl: 8
+                                        },
+                                        py: 5,
                                         bgcolor: '#EAEAE6',
                                         color: '#111',
                                         position: 'relative',
-                                        zIndex: 2
+                                        zIndex: 2,
+                                        minWidth: 0,
+                                        overflow: 'hidden'
                                     }}
                                 >
 
@@ -311,13 +319,17 @@ export default function Hero() {
                                         direction="row"
                                         alignItems="center"
                                         spacing={1}
-                                        sx={{ mb: 3 }}
+                                        sx={{
+                                            height: 24,
+                                            flexShrink: 0,
+                                            mb: 2.5
+                                        }}
                                     >
 
                                         <Box
                                             sx={{
-                                                width: 8,
-                                                height: 8,
+                                                width: 7,
+                                                height: 7,
                                                 bgcolor: '#111',
                                                 borderRadius: '50%'
                                             }}
@@ -327,9 +339,9 @@ export default function Hero() {
                                             sx={{
                                                 fontSize: 10,
                                                 fontWeight: 800,
-                                                letterSpacing: 2.5,
+                                                letterSpacing: 2.2,
                                                 fontFamily: 'Arial, Helvetica, sans-serif',
-                                                color: '#444'
+                                                color: '#555'
                                             }}
                                         >
                                             NIKE / THE NEW MOVEMENT
@@ -337,69 +349,111 @@ export default function Hero() {
 
                                     </Stack>
 
-                                    {product.badge && (
+                                    <Box
+                                        sx={{
+                                            height: 38,
+                                            display: 'flex',
+                                            alignItems: 'flex-start',
+                                            flexShrink: 0,
+                                            mb: 1.5
+                                        }}
+                                    >
 
-                                        <Chip
-                                            label={product.badge}
-                                            icon={
-                                                product.isBestSeller
-                                                    ? <LocalFireDepartment />
-                                                    : <FiberNew />
-                                            }
-                                            size="small"
-                                            sx={{
-                                                mb: 2.5,
-                                                bgcolor: '#f5f5f5',
-                                                color: '#111',
-                                                fontWeight: 800,
-                                                fontSize: 10,
-                                                letterSpacing: 1,
-                                                borderRadius: 1,
-                                                '& .MuiChip-icon': {
-                                                    color: '#111'
+                                        {product.badge && (
+
+                                            <Chip
+                                                label={product.badge}
+                                                icon={
+                                                    product.isBestSeller
+                                                        ? <LocalFireDepartment />
+                                                        : <FiberNew />
                                                 }
-                                            }}
-                                        />
+                                                size="small"
+                                                sx={{
+                                                    height: 27,
+                                                    bgcolor: '#F5F5F5',
+                                                    color: '#111',
+                                                    fontWeight: 800,
+                                                    fontSize: 10,
+                                                    letterSpacing: .7,
+                                                    borderRadius: 1,
+                                                    '& .MuiChip-icon': {
+                                                        color: '#111',
+                                                        fontSize: 16
+                                                    }
+                                                }}
+                                            />
 
-                                    )}
+                                        )}
+
+                                    </Box>
 
                                     <Typography
                                         component="h2"
                                         sx={{
+                                            height: {
+                                                md: 126,
+                                                lg: 142,
+                                                xl: 154
+                                            },
+                                            flexShrink: 0,
+                                            display: '-webkit-box',
+                                            WebkitBoxOrient: 'vertical',
+                                            WebkitLineClamp: 2,
+                                            overflow: 'hidden',
                                             fontSize: {
-                                                md: 'clamp(46px, 4.5vw, 72px)',
-                                                lg: 'clamp(56px, 4.8vw, 82px)'
+                                                md: 'clamp(42px, 4.1vw, 65px)',
+                                                lg: 'clamp(48px, 4.5vw, 76px)'
                                             },
                                             fontWeight: 1000,
-                                            lineHeight: .95,
+                                            lineHeight: .94,
                                             letterSpacing: '-0.055em',
                                             color: '#111',
                                             textTransform: 'uppercase',
                                             fontFamily: 'Arial, Helvetica, sans-serif',
-                                            overflowWrap: 'anywhere'
+                                            overflowWrap: 'anywhere',
+                                            wordBreak: 'normal'
                                         }}
                                     >
                                         {product.title || product.name}
                                     </Typography>
 
-                                    <Typography
+                                    <Box
                                         sx={{
-                                            mt: 2,
-                                            fontSize: 20,
-                                            fontWeight: 600,
-                                            letterSpacing: '-.4px',
-                                            color: '#333',
-                                            fontFamily: 'Arial, Helvetica, sans-serif'
+                                            height: 38,
+                                            flexShrink: 0,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            overflow: 'hidden',
+                                            mt: 1
                                         }}
                                     >
-                                        {product.subtitle}
-                                    </Typography>
+
+                                        <Typography
+                                            sx={{
+                                                fontSize: 18,
+                                                fontWeight: 600,
+                                                letterSpacing: '-.4px',
+                                                color: '#333',
+                                                fontFamily: 'Arial, Helvetica, sans-serif',
+                                                display: '-webkit-box',
+                                                WebkitLineClamp: 1,
+                                                WebkitBoxOrient: 'vertical',
+                                                overflow: 'hidden'
+                                            }}
+                                        >
+                                            {product.subtitle || ''}
+                                        </Typography>
+
+                                    </Box>
 
                                     <Typography
                                         sx={{
-                                            mt: 2,
+                                            height: 72,
+                                            flexShrink: 0,
+                                            mt: 1.5,
                                             maxWidth: 390,
-                                            fontSize: 13,
+                                            fontSize: 12.5,
                                             fontWeight: 400,
                                             lineHeight: 1.9,
                                             letterSpacing: '.1px',
@@ -412,14 +466,18 @@ export default function Hero() {
                                             overflow: 'hidden'
                                         }}
                                     >
-                                        {product.description}
+                                        {product.description || ''}
                                     </Typography>
 
                                     <Stack
                                         direction="row"
                                         alignItems="center"
                                         spacing={1}
-                                        sx={{ mt: 2.5 }}
+                                        sx={{
+                                            height: 28,
+                                            flexShrink: 0,
+                                            mt: 2
+                                        }}
                                     >
 
                                         <Rating
@@ -456,7 +514,11 @@ export default function Hero() {
                                         direction="row"
                                         alignItems="center"
                                         spacing={1.5}
-                                        sx={{ mt: 2 }}
+                                        sx={{
+                                            height: 48,
+                                            flexShrink: 0,
+                                            mt: 1
+                                        }}
                                     >
 
                                         <Typography
@@ -465,7 +527,8 @@ export default function Hero() {
                                                 fontWeight: 900,
                                                 letterSpacing: '-1px',
                                                 color: '#111',
-                                                fontFamily: 'Arial, Helvetica, sans-serif'
+                                                fontFamily: 'Arial, Helvetica, sans-serif',
+                                                whiteSpace: 'nowrap'
                                             }}
                                         >
                                             {formatPrice(product.price, product.currency)}
@@ -479,7 +542,8 @@ export default function Hero() {
                                                     fontWeight: 500,
                                                     color: '#999',
                                                     textDecoration: 'line-through',
-                                                    fontFamily: 'Arial, Helvetica, sans-serif'
+                                                    fontFamily: 'Arial, Helvetica, sans-serif',
+                                                    whiteSpace: 'nowrap'
                                                 }}
                                             >
                                                 {formatPrice(product.oldPrice, product.currency)}
@@ -505,42 +569,60 @@ export default function Hero() {
 
                                     </Stack>
 
-                                    <Button
-                                        component={Link}
-                                        href={product.href || '/category/all'}
-                                        endIcon={<ArrowOutward />}
+                                    <Box
                                         sx={{
-                                            mt: 3,
-                                            px: 3.5,
-                                            py: 1.5,
-                                            bgcolor: '#111',
-                                            color: '#fff',
-                                            borderRadius: 0,
-                                            fontSize: 11,
-                                            fontWeight: 900,
-                                            letterSpacing: 1,
-                                            fontFamily: 'Arial, Helvetica, sans-serif',
-                                            '&:hover': {
-                                                bgcolor: '#333',
-                                                transform: 'translateY(-2px)'
-                                            },
-                                            transition: '.3s'
+                                            height: 52,
+                                            flexShrink: 0,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            mt: 1
                                         }}
                                     >
-                                        {product.buttonText || 'Explore Collection'}
-                                    </Button>
+
+                                        <Button
+                                            component={Link}
+                                            href={product.href || '/category/all'}
+                                            endIcon={<ArrowOutward />}
+                                            sx={{
+                                                px: 3.5,
+                                                py: 1.5,
+                                                height: 46,
+                                                bgcolor: '#111',
+                                                color: '#fff',
+                                                borderRadius: 0,
+                                                fontSize: 11,
+                                                fontWeight: 900,
+                                                letterSpacing: 1,
+                                                fontFamily: 'Arial, Helvetica, sans-serif',
+                                                '&:hover': {
+                                                    bgcolor: '#333',
+                                                    transform: 'translateY(-2px)'
+                                                },
+                                                transition: '.3s'
+                                            }}
+                                        >
+                                            {product.buttonText || 'Explore Collection'}
+                                        </Button>
+
+                                    </Box>
 
                                     <Typography
                                         sx={{
-                                            mt: 3,
+                                            height: 24,
+                                            flexShrink: 0,
+                                            mt: 1.5,
                                             fontSize: 10,
                                             color: '#999',
                                             letterSpacing: 2,
                                             fontWeight: 700,
-                                            fontFamily: 'Arial, Helvetica, sans-serif'
+                                            fontFamily: 'Arial, Helvetica, sans-serif',
+                                            textTransform: 'uppercase',
+                                            overflow: 'hidden',
+                                            whiteSpace: 'nowrap',
+                                            textOverflow: 'ellipsis'
                                         }}
                                     >
-                                        {product.collection || product.category}
+                                        {product.collection || product.category || 'NIKE COLLECTION'}
                                     </Typography>
 
                                 </Box>
@@ -605,9 +687,9 @@ export default function Hero() {
                                             background: `
                                                 linear-gradient(
                                                     0deg,
-                                                    rgba(0,0,0,.88) 0%,
-                                                    rgba(0,0,0,.58) 30%,
-                                                    rgba(0,0,0,.12) 65%,
+                                                    rgba(0,0,0,.9) 0%,
+                                                    rgba(0,0,0,.65) 28%,
+                                                    rgba(0,0,0,.18) 62%,
                                                     transparent 100%
                                                 )
                                             `,
@@ -645,11 +727,9 @@ export default function Hero() {
                                                         xs: '#fff',
                                                         md: '#111'
                                                     },
-
                                                     '&:hover': {
                                                         bgcolor: 'rgba(128,128,128,.2)'
-                                                    },
-
+                                                    }
                                                 }}
                                             >
                                                 {isPlaying
@@ -703,9 +783,9 @@ export default function Hero() {
                                                 md: 'none'
                                             },
                                             position: 'absolute',
-                                            left: 20,
-                                            right: 20,
-                                            bottom: 100,
+                                            left: { xs: 18, sm: 28 },
+                                            right: { xs: 18, sm: 28 },
+                                            bottom: { xs: 65, sm: 75 },
                                             color: '#fff',
                                             zIndex: 3
                                         }}
@@ -713,21 +793,36 @@ export default function Hero() {
 
                                         <Typography
                                             sx={{
+                                                height: 20,
                                                 fontSize: 10,
                                                 letterSpacing: 2,
                                                 fontWeight: 800,
                                                 color: 'rgba(255,255,255,.75)',
-                                                mb: 1.2,
-                                                fontFamily: 'Arial, Helvetica, sans-serif'
+                                                mb: 1,
+                                                fontFamily: 'Arial, Helvetica, sans-serif',
+                                                overflow: 'hidden',
+                                                whiteSpace: 'nowrap',
+                                                textOverflow: 'ellipsis'
                                             }}
                                         >
-                                            {product.collection || product.category}
+                                            {product.collection || product.category || 'NIKE COLLECTION'}
                                         </Typography>
 
                                         <Typography
                                             component="h2"
                                             sx={{
-                                                fontSize: 'clamp(36px, 10vw, 54px)',
+                                                height: {
+                                                    xs: 86,
+                                                    sm: 104
+                                                },
+                                                display: '-webkit-box',
+                                                WebkitLineClamp: 2,
+                                                WebkitBoxOrient: 'vertical',
+                                                overflow: 'hidden',
+                                                fontSize: {
+                                                    xs: 'clamp(34px, 9vw, 48px)',
+                                                    sm: 'clamp(42px, 7vw, 58px)'
+                                                },
                                                 fontWeight: 1000,
                                                 lineHeight: .95,
                                                 letterSpacing: '-0.055em',
@@ -741,22 +836,29 @@ export default function Hero() {
 
                                         <Typography
                                             sx={{
-                                                mt: 1,
+                                                height: 25,
+                                                mt: .5,
                                                 fontSize: 15,
                                                 fontWeight: 600,
                                                 letterSpacing: '-.3px',
                                                 color: 'rgba(255,255,255,.9)',
-                                                fontFamily: 'Arial, Helvetica, sans-serif'
+                                                fontFamily: 'Arial, Helvetica, sans-serif',
+                                                overflow: 'hidden',
+                                                whiteSpace: 'nowrap',
+                                                textOverflow: 'ellipsis'
                                             }}
                                         >
-                                            {product.subtitle}
+                                            {product.subtitle || ''}
                                         </Typography>
 
                                         <Stack
                                             direction="row"
                                             alignItems="center"
                                             spacing={1}
-                                            sx={{ mt: 1.5 }}
+                                            sx={{
+                                                height: 25,
+                                                mt: 1
+                                            }}
                                         >
 
                                             <Rating
@@ -798,7 +900,10 @@ export default function Hero() {
                                             direction="row"
                                             alignItems="center"
                                             spacing={1.2}
-                                            sx={{ mt: 1.5 }}
+                                            sx={{
+                                                height: 38,
+                                                mt: 1
+                                            }}
                                         >
 
                                             <Typography
@@ -846,28 +951,39 @@ export default function Hero() {
 
                                         </Stack>
 
-                                        <Button
-                                            component={Link}
-                                            href={product.href || '/category/all'}
-                                            endIcon={<ArrowOutward />}
+                                        <Box
                                             sx={{
-                                                mt: 2,
-                                                bgcolor: '#fff',
-                                                color: '#111',
-                                                px: 2.5,
-                                                py: 1.1,
-                                                borderRadius: 0,
-                                                fontSize: 10,
-                                                fontWeight: 900,
-                                                letterSpacing: '.5px',
-                                                fontFamily: 'Arial, Helvetica, sans-serif',
-                                                '&:hover': {
-                                                    bgcolor: '#ddd'
-                                                }
+                                                height: 44,
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                mt: 1
                                             }}
                                         >
-                                            {product.buttonText || 'Explore Collection'}
-                                        </Button>
+
+                                            <Button
+                                                component={Link}
+                                                href={product.href || '/category/all'}
+                                                endIcon={<ArrowOutward />}
+                                                sx={{
+                                                    bgcolor: '#fff',
+                                                    color: '#111',
+                                                    px: 2.5,
+                                                    py: 1.1,
+                                                    height: 42,
+                                                    borderRadius: 0,
+                                                    fontSize: 10,
+                                                    fontWeight: 900,
+                                                    letterSpacing: '.5px',
+                                                    fontFamily: 'Arial, Helvetica, sans-serif',
+                                                    '&:hover': {
+                                                        bgcolor: '#ddd'
+                                                    }
+                                                }}
+                                            >
+                                                {product.buttonText || 'Explore Collection'}
+                                            </Button>
+
+                                        </Box>
 
                                     </Box>
 
@@ -965,8 +1081,7 @@ export default function Hero() {
                                         direction="row"
                                         spacing={{ xs: 0.7, md: 1 }}
                                         sx={{
-                                            pointerEvents: 'auto',
-                                            px: 5
+                                            pointerEvents: 'auto'
                                         }}
                                     >
 

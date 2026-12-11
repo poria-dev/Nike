@@ -19,11 +19,13 @@ import {
     Stack,
     IconButton,
     Button,
-    Typography
+    Typography,
+    Badge
 } from '@mui/material'
 
 import React, { useState, useRef, useEffect } from 'react'
-import { motion } from "motion/react"
+import { motion, AnimatePresence } from 'motion/react'
+import useCartStore from '@/app/store/Cardstore'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
@@ -36,7 +38,42 @@ export default function Header() {
     const [val, setVal] = useState('')
     const [value, setValue] = useState([])
     const searchInputRef = useRef(null)
+    const cartButtonRef = useRef(null)
+    const [flyingImage, setFlyingImage] = useState(null)
+
+    const cartCount = useCartStore(state =>
+        state.items.reduce((total, item) => total + item.quantity, 0)
+    )
+
     const route = useRouter()
+
+    useEffect(() => {
+        const handleCartFly = (event) => {
+            const { image, rect } = event.detail || {}
+
+            if (!image || !rect || !cartButtonRef.current) return
+
+            const targetRect = cartButtonRef.current.getBoundingClientRect()
+
+            setFlyingImage({
+                id: Date.now() + Math.random(),
+                image,
+                startX: rect.left,
+                startY: rect.top,
+                startWidth: rect.width,
+                startHeight: rect.height,
+                endX: targetRect.left + targetRect.width / 2 - 14,
+                endY: targetRect.top + targetRect.height / 2 - 14
+            })
+        }
+
+        window.addEventListener('cart-fly', handleCartFly)
+
+        return () => {
+            window.removeEventListener('cart-fly', handleCartFly)
+        }
+    }, [])
+
 
     useEffect(() => {
 
@@ -322,12 +359,31 @@ export default function Header() {
                 </IconButton>
 
                 <IconButton
+                    ref={cartButtonRef}
+                    onClick={() => route.push('/cart')}
                     sx={{
-                        color: "#292524",
+                        color: '#292524',
                         '&:hover': { background: '#F0EFEC' }
                     }}
                 >
-                    <ShoppingBasketOutlined />
+                    <Badge
+                        badgeContent={cartCount > 99 ? '99+' : cartCount}
+                        invisible={cartCount === 0}
+                        sx={{
+                            '& .MuiBadge-badge': {
+                                background: '#111',
+                                color: '#fff',
+                                fontSize: 10,
+                                fontWeight: 800,
+                                minWidth: 19,
+                                height: 19,
+                                border: '2px solid #FAFAF9',
+                                padding: '0 4px'
+                            }
+                        }}
+                    >
+                        <ShoppingBasketOutlined />
+                    </Badge>
                 </IconButton>
 
                 <IconButton
@@ -382,7 +438,7 @@ export default function Header() {
                 />
             </Box>
 
-            {/* Desktop Menu */}
+
 
             <Box sx={{
                 position: 'absolute',
@@ -619,7 +675,6 @@ export default function Header() {
 
             {/* Search */}
 
-
             {searchopen && (
                 <Box
                     sx={{
@@ -649,7 +704,6 @@ export default function Header() {
                         }}
                     >
 
-
                         <IconButton
                             onClick={() => {
                                 setSearchopen(false)
@@ -675,7 +729,7 @@ export default function Header() {
                         </IconButton>
                     </Stack>
 
-                    {/* Search Content */}
+                    
 
                     <Box
                         sx={{
@@ -891,7 +945,7 @@ export default function Header() {
                                                             />
                                                         </Box>
 
-                                                        {/* Product Info */}
+                                                     
 
                                                         <Box sx={{ flex: 1, minWidth: 0 }}>
 
@@ -923,7 +977,7 @@ export default function Header() {
 
                                                         </Box>
 
-                                                        {/* Price & Arrow */}
+                                                        
 
                                                         <Stack
                                                             direction="row"
@@ -1021,7 +1075,7 @@ export default function Header() {
 
                             ) : (
 
-                                /* Popular Searches */
+                              
 
                                 <Box>
 
@@ -1084,6 +1138,50 @@ export default function Header() {
                 </Box>
             )}
 
+            <AnimatePresence>
+                {flyingImage && (
+                    <motion.img
+                        key={flyingImage.id}
+                        src={flyingImage.image}
+                        alt="Adding to bag"
+                        initial={{
+                            left: flyingImage.startX,
+                            top: flyingImage.startY,
+                            width: Math.min(flyingImage.startWidth, 180),
+                            height: Math.min(flyingImage.startHeight, 220),
+                            opacity: 1,
+                            scale: 1,
+                            borderRadius: 12
+                        }}
+                        animate={{
+                            left: flyingImage.endX,
+                            top: flyingImage.endY,
+                            width: 28,
+                            height: 28,
+                            opacity: 0.15,
+                            scale: 0.35,
+                            borderRadius: '50%'
+                        }}
+                        exit={{ opacity: 0, scale: 0.2 }}
+                        transition={{
+                            duration: 0.85,
+                            ease: [0.22, 1, 0.36, 1]
+                        }}
+                        onAnimationComplete={() => {
+                            setFlyingImage(current =>
+                                current?.id === flyingImage.id ? null : current
+                            )
+                        }}
+                        style={{
+                            position: 'fixed',
+                            objectFit: 'cover',
+                            zIndex: 200001,
+                            pointerEvents: 'none',
+                            boxShadow: '0 12px 35px rgba(0,0,0,0.2)'
+                        }}
+                    />
+                )}
+            </AnimatePresence>
 
         </Box>
     )

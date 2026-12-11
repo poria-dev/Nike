@@ -3,7 +3,7 @@
 
 import React, { useRef, useState } from 'react'
 import Link from 'next/link'
-
+import useCartStore from '@/app/store/Cardstore'
 import {
     Box,
     Stack,
@@ -30,13 +30,15 @@ import 'swiper/css'
 import 'swiper/css/pagination'
 
 export default function Org({ temp, products = [] }) {
-
+    const addToCart = useCartStore(state => state.addToCart)
     const swiperRef = useRef(null)
 
     const [activeImage, setActiveImage] = useState(0)
     const [selectedColor, setSelectedColor] = useState(0)
     const [selectedSize, setSelectedSize] = useState(null)
     const [favorite, setFavorite] = useState(false)
+    const [added, setAdded] = useState(false)
+    const [sizeError, setSizeError] = useState(false)
 
     const images = [
         ...new Set([
@@ -69,6 +71,46 @@ export default function Org({ temp, products = [] }) {
         }).format(price)
     }
 
+    const handleAddToCart = () => {
+        if (!selectedSize && temp.sizes?.length) {
+            setSizeError(true)
+            return
+        }
+
+        const selectedColorValue = temp.colors?.[selectedColor] || null
+
+        const imageElement = document.querySelector(
+            '[data-product-main-image="true"]'
+        )
+
+        const rect = imageElement?.getBoundingClientRect()
+
+        addToCart(temp, selectedSize, selectedColorValue)
+
+        setAdded(true)
+        setSizeError(false)
+
+        setTimeout(() => {
+            setAdded(false)
+        }, 1800)
+
+        if (rect && images[activeImage]) {
+            window.dispatchEvent(
+                new CustomEvent('cart-fly', {
+                    detail: {
+                        image: images[activeImage],
+                        rect: {
+                            left: rect.left,
+                            top: rect.top,
+                            width: rect.width,
+                            height: rect.height
+                        }
+                    }
+                })
+            )
+        }
+    }
+
     return (
         <Box
             sx={{
@@ -80,8 +122,6 @@ export default function Org({ temp, products = [] }) {
                 overflow: 'hidden'
             }}
         >
-
-   
 
             <Box
                 sx={{
@@ -98,8 +138,6 @@ export default function Org({ temp, products = [] }) {
                 }}
             >
 
-       
-
                 <Box
                     sx={{
                         width: '100%',
@@ -113,8 +151,6 @@ export default function Org({ temp, products = [] }) {
                         alignItems: 'start'
                     }}
                 >
-
-                 
 
                     <Box
                         sx={{
@@ -165,6 +201,7 @@ export default function Org({ temp, products = [] }) {
                                             component="img"
                                             src={image}
                                             alt={`${temp.title} - ${index + 1}`}
+                                            data-product-main-image={index === activeImage ? 'true' : undefined}
                                             sx={{
                                                 width: '100%',
                                                 display: 'block',
@@ -182,8 +219,6 @@ export default function Org({ temp, products = [] }) {
                             ))}
 
                         </Swiper>
-
-                       
 
                         <IconButton
                             onClick={() => swiperRef.current?.slidePrev()}
@@ -230,9 +265,6 @@ export default function Org({ temp, products = [] }) {
                         </IconButton>
 
                     </Box>
-
-
-               
 
                     <Stack
                         direction={{ xs: 'row', md: 'column' }}
@@ -330,9 +362,6 @@ export default function Org({ temp, products = [] }) {
 
                 </Box>
 
-
-        
-
                 <motion.div
                     initial={{
                         opacity: 0,
@@ -356,8 +385,6 @@ export default function Org({ temp, products = [] }) {
                             width: '100%'
                         }}
                     >
-
-                       
 
                         <Stack direction="row" spacing={1} flexWrap="wrap">
 
@@ -389,9 +416,6 @@ export default function Org({ temp, products = [] }) {
 
                         </Stack>
 
-
-                    
-
                         <Box>
 
                             <Typography
@@ -422,9 +446,6 @@ export default function Org({ temp, products = [] }) {
 
                         </Box>
 
-
-                   
-
                         <Stack direction="row" alignItems="center" spacing={1.5}>
 
                             <Typography
@@ -453,11 +474,7 @@ export default function Org({ temp, products = [] }) {
 
                         </Stack>
 
-
                         <Divider sx={{ borderColor: '#E7E5E4' }} />
-
-
-                   
 
                         {temp.colors?.length > 0 && (
 
@@ -526,8 +543,6 @@ export default function Org({ temp, products = [] }) {
 
                         )}
 
-
-
                         {temp.sizes?.length > 0 && (
 
                             <Box>
@@ -573,7 +588,10 @@ export default function Org({ temp, products = [] }) {
 
                                         <Button
                                             key={index}
-                                            onClick={() => setSelectedSize(size)}
+                                            onClick={() => {
+                                                setSelectedSize(size)
+                                                setSizeError(false)
+                                            }}
                                             variant="outlined"
                                             sx={{
                                                 minHeight: 46,
@@ -604,57 +622,54 @@ export default function Org({ temp, products = [] }) {
 
                                 </Box>
 
+                                <AnimatePresence>
+                                    {sizeError && (
+                                        <motion.div
+                                            initial={{ opacity: 0, y: -5 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: -5 }}
+                                        >
+                                            <Typography
+                                                sx={{
+                                                    mt: 1,
+                                                    color: '#D32F2F',
+                                                    fontSize: 12,
+                                                    fontWeight: 600
+                                                }}
+                                            >
+                                                Please select a size before adding to bag.
+                                            </Typography>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+
                             </Box>
 
                         )}
 
-
-                 
-
                         <Button
                             fullWidth
-                            onClick={() => {
-                                if (!selectedSize && temp.sizes?.length) {
-                                    return
-                                }
-
-                                const cartItem = {
-                                    ...temp,
-                                    selectedSize,
-                                    selectedColor: temp.colors?.[selectedColor] || null
-                                }
-
-                                const oldCart = JSON.parse(
-                                    localStorage.getItem('cart') || '[]'
-                                )
-
-                                localStorage.setItem(
-                                    'cart',
-                                    JSON.stringify([...oldCart, cartItem])
-                                )
-                            }}
+                            onClick={handleAddToCart}
                             startIcon={<ShoppingBagOutlined />}
                             sx={{
                                 mt: 1,
                                 py: 2,
                                 borderRadius: 50,
-                                bgcolor: '#111',
+                                bgcolor: added ? '#24733B' : '#111',
                                 color: '#fff',
                                 fontWeight: 700,
                                 fontSize: 15,
                                 textTransform: 'none',
                                 transition: '.3s',
                                 '&:hover': {
-                                    bgcolor: '#333',
+                                    bgcolor: added ? '#1D6030' : '#333',
                                     transform: 'translateY(-2px)',
                                     boxShadow: '0 10px 25px rgba(0,0,0,.12)'
                                 }
                             }}
                         >
-                            Add to Bag
+                            {added ? 'Added to Bag ✓' : 'Add to Bag'}
                         </Button>
-
-
 
                         <Button
                             fullWidth
@@ -682,9 +697,7 @@ export default function Org({ temp, products = [] }) {
                             {favorite ? 'Added to Favorites' : 'Add to Favorites'}
                         </Button>
 
-
                         <Divider sx={{ borderColor: '#E7E5E4' }} />
-
 
                         <Box>
 
@@ -717,166 +730,167 @@ export default function Org({ temp, products = [] }) {
 
             </Box>
 
-            {recommendedProducts.length > 0 && (
-
-                <Box
-                    sx={{
-                        maxWidth: '1600px',
-                        mx: 'auto',
-                        px: { xs: 2, md: 5, lg: 8 },
-                        mt: { xs: 9, md: 14 }
-                    }}
-                >
-
-                    <Stack
-                        direction="row"
-                        justifyContent="space-between"
-                        alignItems="center"
-                        mb={4}
-                    >
-
-                        <Typography
-                            sx={{
-                                fontSize: {
-                                    xs: 23,
-                                    md: 30
-                                },
-                                fontWeight: 700,
-                                letterSpacing: '-.8px'
-                            }}
-                        >
-                            You Might Also Like
-                        </Typography>
-
-                    </Stack>
-
+            {
+                recommendedProducts.length > 0 && (
 
                     <Box
                         sx={{
-                            display: 'grid',
-                            gridTemplateColumns: {
-                                xs: 'repeat(2, minmax(0, 1fr))',
-                                md: 'repeat(4, minmax(0, 1fr))'
-                            },
-                            gap: {
-                                xs: 1.5,
-                                md: 3
-                            }
+                            maxWidth: '1600px',
+                            mx: 'auto',
+                            px: { xs: 2, md: 5, lg: 8 },
+                            mt: { xs: 9, md: 14 }
                         }}
                     >
 
-                        {recommendedProducts.map((product, index) => (
+                        <Stack
+                            direction="row"
+                            justifyContent="space-between"
+                            alignItems="center"
+                            mb={4}
+                        >
 
-                            <motion.div
-                                key={product.id}
-                                initial={{
-                                    opacity: 0,
-                                    y: 35
-                                }}
-                                whileInView={{
-                                    opacity: 1,
-                                    y: 0
-                                }}
-                                viewport={{
-                                    once: true,
-                                    amount: 0.15
-                                }}
-                                transition={{
-                                    duration: 0.55,
-                                    delay: index * 0.1,
-                                    ease: [0.22, 1, 0.36, 1]
-                                }}
-                                whileHover={{
-                                    y: -7
+                            <Typography
+                                sx={{
+                                    fontSize: {
+                                        xs: 23,
+                                        md: 30
+                                    },
+                                    fontWeight: 700,
+                                    letterSpacing: '-.8px'
                                 }}
                             >
+                                You Might Also Like
+                            </Typography>
 
-                                <Box
-                                    component={Link}
-                                    href={`/products/${product.slug}`}
-                                    sx={{
-                                        display: 'block',
-                                        textDecoration: 'none',
-                                        color: '#111'
+                        </Stack>
+
+                        <Box
+                            sx={{
+                                display: 'grid',
+                                gridTemplateColumns: {
+                                    xs: 'repeat(2, minmax(0, 1fr))',
+                                    md: 'repeat(4, minmax(0, 1fr))'
+                                },
+                                gap: {
+                                    xs: 1.5,
+                                    md: 3
+                                }
+                            }}
+                        >
+
+                            {recommendedProducts.map((product, index) => (
+
+                                <motion.div
+                                    key={product.id}
+                                    initial={{
+                                        opacity: 0,
+                                        y: 35
+                                    }}
+                                    whileInView={{
+                                        opacity: 1,
+                                        y: 0
+                                    }}
+                                    viewport={{
+                                        once: true,
+                                        amount: 0.15
+                                    }}
+                                    transition={{
+                                        duration: 0.55,
+                                        delay: index * 0.1,
+                                        ease: [0.22, 1, 0.36, 1]
+                                    }}
+                                    whileHover={{
+                                        y: -7
                                     }}
                                 >
 
                                     <Box
+                                        component={Link}
+                                        href={`/products/${product.slug}`}
                                         sx={{
-                                            overflow: 'hidden',
-                                            borderRadius: 2,
-                                            bgcolor: '#F0EFED'
+                                            display: 'block',
+                                            textDecoration: 'none',
+                                            color: '#111'
                                         }}
                                     >
 
                                         <Box
-                                            component="img"
-                                            src={getProductImage(product)}
-                                            alt={product.title}
                                             sx={{
-                                                width: '100%',
-                                                display: 'block',
-                                                aspectRatio: '4 / 5',
-                                                objectFit: 'cover',
-                                                transition: '.6s',
-                                                '&:hover': {
-                                                    transform: 'scale(1.045)'
-                                                }
+                                                overflow: 'hidden',
+                                                borderRadius: 2,
+                                                bgcolor: '#F0EFED'
                                             }}
-                                        />
+                                        >
+
+                                            <Box
+                                                component="img"
+                                                src={getProductImage(product)}
+                                                alt={product.title}
+                                                sx={{
+                                                    width: '100%',
+                                                    display: 'block',
+                                                    aspectRatio: '4 / 5',
+                                                    objectFit: 'cover',
+                                                    transition: '.6s',
+                                                    '&:hover': {
+                                                        transform: 'scale(1.045)'
+                                                    }
+                                                }}
+                                            />
+
+                                        </Box>
+
+                                        <Stack spacing={0.6} sx={{ mt: 1.5 }}>
+
+                                            <Typography
+                                                sx={{
+                                                    fontSize: {
+                                                        xs: 13,
+                                                        md: 15
+                                                    },
+                                                    fontWeight: 700
+                                                }}
+                                            >
+                                                {product.title}
+                                            </Typography>
+
+                                            <Typography
+                                                sx={{
+                                                    fontSize: 12,
+                                                    color: '#888'
+                                                }}
+                                            >
+                                                {product.subtitle || product.category}
+                                            </Typography>
+
+                                            <Typography
+                                                sx={{
+                                                    fontSize: 14,
+                                                    fontWeight: 700,
+                                                    mt: 0.5
+                                                }}
+                                            >
+                                                {new Intl.NumberFormat('en-US', {
+                                                    style: 'currency',
+                                                    currency: product.currency || 'EUR'
+                                                }).format(product.price)}
+                                            </Typography>
+
+                                        </Stack>
 
                                     </Box>
 
-                                    <Stack spacing={0.6} sx={{ mt: 1.5 }}>
+                                </motion.div>
 
-                                        <Typography
-                                            sx={{
-                                                fontSize: {
-                                                    xs: 13,
-                                                    md: 15
-                                                },
-                                                fontWeight: 700
-                                            }}
-                                        >
-                                            {product.title}
-                                        </Typography>
+                            ))}
 
-                                        <Typography
-                                            sx={{
-                                                fontSize: 12,
-                                                color: '#888'
-                                            }}
-                                        >
-                                            {product.subtitle || product.category}
-                                        </Typography>
-
-                                        <Typography
-                                            sx={{
-                                                fontSize: 14,
-                                                fontWeight: 700,
-                                                mt: 0.5
-                                            }}
-                                        >
-                                            {new Intl.NumberFormat('en-US', {
-                                                style: 'currency',
-                                                currency: product.currency || 'EUR'
-                                            }).format(product.price)}
-                                        </Typography>
-
-                                    </Stack>
-
-                                </Box>
-
-                            </motion.div>
-
-                        ))}
+                        </Box>
 
                     </Box>
 
-                </Box>
+                )
+            }
 
-            )}
-
-        </Box>
+        </Box >
     )
 }
