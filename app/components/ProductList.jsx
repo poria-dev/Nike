@@ -1,87 +1,238 @@
 
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+
 import {
     Box,
     Grid,
-    Select,
-    MenuItem,
     Typography,
     Stack,
-    FormControl,
     Skeleton,
-    InputAdornment
+    Drawer,
+    Button,
+    IconButton,
+    Slider,
+    Chip,
+    Divider,
+    FormControl,
+    Select,
+    MenuItem
 } from '@mui/material'
 
 import {
     motion,
     AnimatePresence
-} from "motion/react"
+} from 'motion/react'
 
 import {
-    KeyboardArrowDown,
-    SwapVert,
-    ShoppingBagOutlined
+    ShoppingBagOutlined,
+    FilterList,
+    Close,
+    RestartAlt,
+    Tune,
+    KeyboardArrowDown
 } from '@mui/icons-material'
 
 import ProductCard from '@/app/components/ProductCard'
 
-export default function ProductList({ products, url, slug }) {
+export default function ProductList({ products }) {
 
-    const [sortedProducts, setSortedProducts] = useState(products)
-    const [sort, setSort] = useState('')
     const [loading, setLoading] = useState(false)
+    const [filterOpen, setFilterOpen] = useState(false)
 
-    const handleSort = async (e) => {
+    const filterTimer = useRef(null)
 
-        const value = e.target.value
-        setSort(value)
+    const [filters, setFilters] = useState({
+        category: '',
+        brand: '',
+        priceRange: [0, 1000]
+    })
+
+    const minPrice = useMemo(() => {
+
+        if (!products?.length) return 0
+
+        return Math.floor(
+            Math.min(...products.map(p => Number(p.price) || 0)) / 10
+        ) * 10
+
+    }, [products])
+
+    const maxPrice = useMemo(() => {
+
+        if (!products?.length) return 100
+
+        return Math.ceil(
+            Math.max(...products.map(p => Number(p.price) || 0)) / 10
+        ) * 10
+
+    }, [products])
+
+    useEffect(() => {
+
+        setFilters({
+            category: '',
+            brand: '',
+            priceRange: [minPrice, maxPrice]
+        })
+
+    }, [products, minPrice, maxPrice])
+
+    useEffect(() => {
+
+        return () => clearTimeout(filterTimer.current)
+
+    }, [])
+
+    const categories = useMemo(() => {
+
+        return [...new Set(
+            (products || []).map(p => p.category).filter(Boolean)
+        )]
+
+    }, [products])
+
+    const brands = useMemo(() => {
+
+        return [...new Set(
+            (products || []).map(p => p.brand).filter(Boolean)
+        )]
+
+    }, [products])
+
+    const filteredProducts = useMemo(() => {
+
+        return (products || []).filter(product => {
+
+            const price = Number(product.price) || 0
+
+            const matchesCategory =
+                !filters.category ||
+                product.category === filters.category
+
+            const matchesBrand =
+                !filters.brand ||
+                product.brand === filters.brand
+
+            const matchesPrice =
+                price >= filters.priceRange[0] &&
+                price <= filters.priceRange[1]
+
+            return (
+                matchesCategory &&
+                matchesBrand &&
+                matchesPrice
+            )
+
+        })
+
+    }, [products, filters])
+
+    const activeFiltersCount = [
+        filters.category,
+        filters.brand,
+        filters.priceRange[0] !== minPrice ||
+        filters.priceRange[1] !== maxPrice
+    ].filter(Boolean).length
+
+    const updateFilter = (key, value) => {
+
+        clearTimeout(filterTimer.current)
         setLoading(true)
 
-        try {
+        filterTimer.current = setTimeout(() => {
 
-            const params = new URLSearchParams()
-
-            if (slug.toLowerCase() !== 'all') {
-                params.set('category', slug)
-            }
-
-            if (value) {
-                const [sortBy, order] = value.split('-')
-                params.set('sortBy', sortBy)
-                params.set('order', order)
-            }
-
-            const res = await fetch(`${url}?${params.toString()}`)
-
-            if (!res.ok) throw new Error('Failed to fetch products')
-
-            const data = await res.json()
-
-            setSortedProducts(data)
-
-        } catch (error) {
-
-            console.error(error)
-
-        } finally {
+            setFilters(prev => ({
+                ...prev,
+                [key]: value
+            }))
 
             setLoading(false)
 
+        }, 350)
+
+    }
+
+    const resetFilters = () => {
+
+        clearTimeout(filterTimer.current)
+        setLoading(true)
+
+        filterTimer.current = setTimeout(() => {
+
+            setFilters({
+                category: '',
+                brand: '',
+                priceRange: [minPrice, maxPrice]
+            })
+
+            setLoading(false)
+
+        }, 350)
+
+    }
+
+    const activeChips = []
+
+    if (filters.category) {
+        activeChips.push({
+            label: filters.category,
+            remove: () => updateFilter('category', '')
+        })
+    }
+
+    if (filters.brand) {
+        activeChips.push({
+            label: filters.brand,
+            remove: () => updateFilter('brand', '')
+        })
+    }
+
+    if (
+        filters.priceRange[0] !== minPrice ||
+        filters.priceRange[1] !== maxPrice
+    ) {
+        activeChips.push({
+            label: `$${filters.priceRange[0]} – $${filters.priceRange[1]}`,
+            remove: () => updateFilter('priceRange', [minPrice, maxPrice])
+        })
+    }
+
+    const selectStyle = {
+        borderRadius: '12px',
+        bgcolor: '#FAFAF9',
+        fontSize: 13,
+        fontFamily: 'var(--font-inter), sans-serif',
+        color: '#292524',
+        '& .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#E7E5E4'
+        },
+        '&:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#A8A29E'
+        },
+        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#292524'
         }
     }
 
     return (
-        <Box sx={{ width: '100%' }}>
+
+        <Box
+            sx={{
+                width: '100%',
+                pt: { xs: 4, sm: 0 }
+            }}
+        >
 
             <Stack
-                direction={{ xs: 'column', sm: 'row' }}
-                alignItems={{ xs: 'stretch', sm: 'center' }}
+                direction="row"
+                alignItems="center"
                 justifyContent="space-between"
-                spacing={2}
+                flexWrap="wrap"
+                gap={2}
                 sx={{
-                    mb: { xs: 3, md: 4 },
+                    mb: { xs: 2.5, md: 3 },
                     pb: 2.5,
                     borderBottom: '1px solid #E7E5E4',
                     direction: 'ltr'
@@ -94,120 +245,639 @@ export default function ProductList({ products, url, slug }) {
                     spacing={1.5}
                 >
 
+                    <Button
+                        onClick={() => setFilterOpen(true)}
+                        startIcon={<FilterList />}
+                        endIcon={
+                            activeFiltersCount > 0 ? (
+                                <Box
+                                    sx={{
+                                        minWidth: 19,
+                                        height: 19,
+                                        px: 0.5,
+                                        borderRadius: '50%',
+                                        bgcolor: '#292524',
+                                        color: '#fff',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        fontSize: 10,
+                                        fontWeight: 700
+                                    }}
+                                >
+                                    {activeFiltersCount}
+                                </Box>
+                            ) : null
+                        }
+                        sx={{
+                            height: 43,
+                            px: 2,
+                            border: '1px solid #E7E5E4',
+                            borderRadius: '12px',
+                            color: '#292524',
+                            fontSize: 12,
+                            fontWeight: 700,
+                            textTransform: 'none',
+                            transition: 'all .25s ease',
+                            '&:hover': {
+                                bgcolor: '#F0EFED',
+                                borderColor: '#A8A29E'
+                            }
+                        }}
+                    >
+                        Filter
+                    </Button>
+
+                    <Typography
+                        sx={{
+                            fontSize: 12,
+                            fontWeight: 500,
+                            color: '#A8A29E',
+                            pt:2
+                        }}
+                    >
+                        {filteredProducts.length} Products
+                    </Typography>
+
                 </Stack>
 
-                <Stack
-                    direction="row"
-                    alignItems="center"
-                    justifyContent=""
-                    spacing={1}
+            </Stack>
+
+            <AnimatePresence>
+
+                {activeChips.length > 0 && (
+
+                    <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        style={{ overflow: 'hidden' }}
+                    >
+
+                        <Stack
+                            direction="row"
+                            alignItems="center"
+                            flexWrap="wrap"
+                            gap={1}
+                            sx={{ mb: 3 }}
+                        >
+
+                        </Stack>
+
+                    </motion.div>
+
+                )}
+
+            </AnimatePresence>
+
+            <Drawer
+                anchor="right"
+                open={filterOpen}
+                onClose={() => setFilterOpen(false)}
+                PaperProps={{
+                    sx: {
+                        width: { xs: '100%', sm: 420 },
+                        maxWidth: '100%',
+                        bgcolor: '#FAFAF9',
+                        color: '#292524',
+                        fontFamily: 'var(--font-inter), sans-serif',
+                        boxShadow: '-15px 0 60px rgba(0,0,0,0.07)'
+                    }
+                }}
+                slotProps={{
+                    backdrop: {
+                        sx: {
+                            bgcolor: 'rgba(28,25,23,0.35)',
+                            backdropFilter: 'blur(3px)'
+                        }
+                    }
+                }}
+            >
+
+                <Box
                     sx={{
-                        direction: 'ltr',
-                        alignSelf: { xs: 'flex-end', sm: 'auto' }
+                        height: '100%',
+                        display: 'flex',
+                        flexDirection: 'column'
                     }}
                 >
 
                     <Stack
                         direction="row"
                         alignItems="center"
-                        spacing={1}
+                        justifyContent="space-between"
+                        sx={{
+                            px: { xs: 2.5, sm: 3.5 },
+                            py: 2.5,
+                            borderBottom: '1px solid #E7E5E4'
+                        }}
                     >
 
-                        <Typography
-                            fontSize={13}
-                            fontWeight={600}
-                            color="#78716C"
-                            sx={{ pt: 1 }}
+                        <Stack direction="row" alignItems="center" spacing={1.5}>
+
+                            <Box
+                                sx={{
+                                    width: 43,
+                                    height: 43,
+                                    bgcolor: '#F0EFED',
+                                    borderRadius: '12px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center'
+                                }}
+                            >
+                                <Tune sx={{ fontSize: 21 }} />
+                            </Box>
+
+                            <Box>
+
+                                <Typography
+                                    sx={{
+                                        fontFamily: 'var(--font-jakarta), sans-serif',
+                                        fontSize: 19,
+                                        fontWeight: 800,
+                                        letterSpacing: '-0.04em'
+                                    }}
+                                >
+                                    Filters
+                                </Typography>
+
+                                <Typography
+                                    sx={{
+                                        fontSize: 11,
+                                        color: '#A8A29E',
+                                        mt: 0.3
+                                    }}
+                                >
+                                    Find your perfect match
+                                </Typography>
+
+                            </Box>
+
+                        </Stack>
+
+                        <IconButton
+                            onClick={() => setFilterOpen(false)}
+                            sx={{
+                                width: 40,
+                                height: 40,
+                                border: '1px solid #E7E5E4',
+                                borderRadius: '12px',
+                                color: '#292524',
+                                transition: 'all .2s ease',
+                                '&:hover': {
+                                    bgcolor: '#292524',
+                                    color: '#fff',
+                                    borderColor: '#292524'
+                                }
+                            }}
                         >
-                            Sort by
-                        </Typography>
+                            <Close sx={{ fontSize: 19 }} />
+                        </IconButton>
 
                     </Stack>
 
-                    <FormControl size="small">
+                    <Box
+                        sx={{
+                            flex: 1,
+                            overflowY: 'auto',
+                            px: { xs: 2.5, sm: 3.5 },
+                            pt: 8,
+                            '&::-webkit-scrollbar': {
+                                width: 4
+                            },
+                            '&::-webkit-scrollbar-thumb': {
+                                bgcolor: '#D6D3D1',
+                                borderRadius: 10
+                            }
+                        }}
+                    >
 
-                        <Select
-                            value={sort}
-                            onChange={handleSort}
-                            IconComponent={KeyboardArrowDown}
-                            displayEmpty
-                            sx={{
-                                minWidth: { xs: 190, sm: 215 },
-                                height: 43,
-                                bgcolor: '#FAFAF9',
-                                borderRadius: '12px',
-                                fontSize: 13,
-                                fontWeight: 700,
-                                color: '#292524',
+                        <Box sx={{ mb: 3.5 }}>
 
-                                '& .MuiOutlinedInput-notchedOutline': {
-                                    borderColor: '#E7E5E4'
-                                },
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
+                                alignItems="center"
+                                sx={{ mb: 1.8 }}
+                            >
 
-                                '&:hover .MuiOutlinedInput-notchedOutline': {
-                                    borderColor: '#A8A29E'
-                                },
+                                <Box>
 
-                                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                                    borderColor: '#292524',
-                                    borderWidth: 1
-                                },
+                                    <Typography
+                                        sx={{
+                                            fontSize: 14,
+                                            fontWeight: 800,
+                                            fontFamily: 'var(--font-jakarta), sans-serif'
+                                        }}
+                                    >
+                                        Category
+                                    </Typography>
 
-                                '& .MuiSelect-select': {
-                                    py: 1.2,
-                                    pl: 2
-                                },
+                                    <Typography
+                                        sx={{
+                                            fontSize: 11,
+                                            color: '#A8A29E',
+                                            mt: 0.5
+                                        }}
+                                    >
+                                        Explore different collections
+                                    </Typography>
 
-                                '& .MuiSvgIcon-root': {
-                                    color: '#57534E'
-                                }
-                            }}
-                            MenuProps={{
-                                PaperProps: {
-                                    sx: {
-                                        mt: 1,
-                                        borderRadius: '14px',
-                                        border: '1px solid #E7E5E4',
-                                        boxShadow: '0 15px 40px rgba(0,0,0,0.08)',
+                                </Box>
 
-                                        '& .MuiMenuItem-root': {
-                                            fontSize: 13,
-                                            fontWeight: 600,
-                                            py: 1.5
+                                <Typography
+                                    sx={{
+                                        fontSize: 10,
+                                        fontWeight: 600,
+                                        color: '#A8A29E'
+                                    }}
+                                >
+                                    {categories.length} OPTIONS
+                                </Typography>
+
+                            </Stack>
+
+                            <FormControl fullWidth size="small">
+
+                                <Select
+                                    displayEmpty
+                                    value={filters.category}
+                                    onChange={e => updateFilter('category', e.target.value)}
+                                    IconComponent={KeyboardArrowDown}
+                                    sx={{
+                                        ...selectStyle,
+                                        height: 48,
+                                        '& .MuiSelect-select': {
+                                            py: 1.5,
+                                            px: 1.8
                                         }
+                                    }}
+                                >
+
+                                    <MenuItem value="">All Categories</MenuItem>
+
+                                    {categories.map(category => (
+
+                                        <MenuItem key={category} value={category}>
+                                            {category}
+                                        </MenuItem>
+
+                                    ))}
+
+                                </Select>
+
+                            </FormControl>
+
+                        </Box>
+
+                        <Divider sx={{ borderColor: '#E7E5E4', mb: 3.5 }} />
+
+                        <Box sx={{ mb: 3.5 }}>
+
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
+                                alignItems="center"
+                                sx={{ mb: 1.8 }}
+                            >
+
+                                <Box>
+
+                                    <Typography
+                                        sx={{
+                                            fontSize: 14,
+                                            fontWeight: 800,
+                                            fontFamily: 'var(--font-jakarta), sans-serif'
+                                        }}
+                                    >
+                                        Brand
+                                    </Typography>
+
+                                    <Typography
+                                        sx={{
+                                            fontSize: 11,
+                                            color: '#A8A29E',
+                                            mt: 0.5
+                                        }}
+                                    >
+                                        Choose your favorite brand
+                                    </Typography>
+
+                                </Box>
+
+                                <Typography
+                                    sx={{
+                                        fontSize: 10,
+                                        fontWeight: 600,
+                                        color: '#A8A29E'
+                                    }}
+                                >
+                                    {brands.length} OPTIONS
+                                </Typography>
+
+                            </Stack>
+
+                            <FormControl fullWidth size="small">
+
+                                <Select
+                                    displayEmpty
+                                    value={filters.brand}
+                                    onChange={e => updateFilter('brand', e.target.value)}
+                                    IconComponent={KeyboardArrowDown}
+                                    sx={{
+                                        ...selectStyle,
+                                        height: 48,
+                                        '& .MuiSelect-select': {
+                                            py: 1.5,
+                                            px: 1.8
+                                        }
+                                    }}
+                                >
+
+                                    <MenuItem value="">All Brands</MenuItem>
+
+                                    {brands.map(brand => (
+
+                                        <MenuItem key={brand} value={brand}>
+                                            {brand}
+                                        </MenuItem>
+
+                                    ))}
+
+                                </Select>
+
+                            </FormControl>
+
+                        </Box>
+
+                        <Divider sx={{ borderColor: '#E7E5E4', mb: 3.5 }} />
+
+                        <Box>
+
+                            <Stack
+                                direction="row"
+                                justifyContent="space-between"
+                                alignItems="center"
+                                sx={{ mb: 1 }}
+                            >
+
+                                <Box>
+
+                                    <Typography
+                                        sx={{
+                                            fontSize: 14,
+                                            fontWeight: 800,
+                                            fontFamily: 'var(--font-jakarta), sans-serif'
+                                        }}
+                                    >
+                                        Price Range
+                                    </Typography>
+
+                                    <Typography
+                                        sx={{
+                                            fontSize: 11,
+                                            color: '#A8A29E',
+                                            mt: 0.5
+                                        }}
+                                    >
+                                        Find products within your budget
+                                    </Typography>
+
+                                </Box>
+
+                                <Box
+                                    sx={{
+                                        px: 1.3,
+                                        py: 0.7,
+                                        borderRadius: '8px',
+                                        bgcolor: '#F0EFED'
+                                    }}
+                                >
+
+                                    <Typography
+                                        sx={{
+                                            fontSize: 10,
+                                            fontWeight: 700,
+                                            color: '#57534E'
+                                        }}
+                                    >
+                                        USD
+                                    </Typography>
+
+                                </Box>
+
+                            </Stack>
+
+                            <Box
+                                sx={{
+                                    mt: 3,
+                                    px: 1,
+                                    pb: 1
+                                }}
+                            >
+
+                                <Slider
+                                    value={filters.priceRange}
+                                    onChangeCommitted={(e, value) => updateFilter('priceRange', value)}
+                                    valueLabelDisplay="auto"
+                                    valueLabelFormat={value => `$${value}`}
+                                    min={minPrice}
+                                    max={Math.max(minPrice + 1, maxPrice)}
+                                    step={5}
+                                    disableSwap
+                                    sx={{
+                                        color: '#292524',
+                                        '& .MuiSlider-thumb': {
+                                            width: 19,
+                                            height: 19,
+                                            bgcolor: '#FAFAF9',
+                                            border: '2px solid #292524',
+                                            boxShadow: '0 2px 8px rgba(0,0,0,.12)',
+                                            transition: 'box-shadow .2s ease',
+                                            '&:hover, &.Mui-focusVisible': {
+                                                boxShadow: '0 0 0 7px rgba(41,37,36,.09)'
+                                            }
+                                        },
+                                        '& .MuiSlider-track': {
+                                            border: 'none',
+                                            height: 4
+                                        },
+                                        '& .MuiSlider-rail': {
+                                            height: 4,
+                                            bgcolor: '#E7E5E4',
+                                            opacity: 1
+                                        },
+                                        '& .MuiSlider-valueLabel': {
+                                            bgcolor: '#292524',
+                                            fontSize: 11,
+                                            borderRadius: '7px',
+                                            fontWeight: 600
+                                        }
+                                    }}
+                                />
+
+                            </Box>
+
+                            <Stack
+                                direction="row"
+                                alignItems="center"
+                                spacing={1.5}
+                                sx={{ mt: 1 }}
+                            >
+
+                                <Box
+                                    sx={{
+                                        flex: 1,
+                                        p: 1.5,
+                                        border: '1px solid #E7E5E4',
+                                        borderRadius: '12px',
+                                        bgcolor: '#FFFFFF'
+                                    }}
+                                >
+
+                                    <Typography
+                                        sx={{
+                                            fontSize: 9,
+                                            color: '#A8A29E',
+                                            fontWeight: 700,
+                                            letterSpacing: '0.08em',
+                                            mb: 0.7
+                                        }}
+                                    >
+                                        MINIMUM PRICE
+                                    </Typography>
+
+                                    <Typography
+                                        sx={{
+                                            fontSize: 17,
+                                            fontWeight: 800,
+                                            fontFamily: 'var(--font-jakarta), sans-serif',
+                                            fontVariantNumeric: 'tabular-nums'
+                                        }}
+                                    >
+                                        ${filters.priceRange[0]}
+                                    </Typography>
+
+                                </Box>
+
+                                <Typography
+                                    sx={{
+                                        color: '#A8A29E',
+                                        fontWeight: 600
+                                    }}
+                                >
+                                    —
+                                </Typography>
+
+                                <Box
+                                    sx={{
+                                        flex: 1,
+                                        p: 1.5,
+                                        border: '1px solid #E7E5E4',
+                                        borderRadius: '12px',
+                                        bgcolor: '#FFFFFF'
+                                    }}
+                                >
+
+                                    <Typography
+                                        sx={{
+                                            fontSize: 9,
+                                            color: '#A8A29E',
+                                            fontWeight: 700,
+                                            letterSpacing: '0.08em',
+                                            mb: 0.7
+                                        }}
+                                    >
+                                        MAXIMUM PRICE
+                                    </Typography>
+
+                                    <Typography
+                                        sx={{
+                                            fontSize: 17,
+                                            fontWeight: 800,
+                                            fontFamily: 'var(--font-jakarta), sans-serif',
+                                            fontVariantNumeric: 'tabular-nums'
+                                        }}
+                                    >
+                                        ${filters.priceRange[1]}
+                                    </Typography>
+
+                                </Box>
+
+                            </Stack>
+
+                        </Box>
+
+                    </Box>
+
+                    <Box
+                        sx={{
+                            px: { xs: 2.5, sm: 3.5 },
+                            py: 2.5,
+                            borderTop: '1px solid #E7E5E4',
+                            bgcolor: '#FAFAF9',
+                            boxShadow: '0 -8px 25px rgba(0,0,0,.025)'
+                        }}
+                    >
+
+                        <Stack direction="row" spacing={1.5}>
+
+                            <Button
+                                fullWidth
+                                onClick={resetFilters}
+                                startIcon={<RestartAlt />}
+                                sx={{
+                                    height: 49,
+                                    border: '1px solid #E7E5E4',
+                                    borderRadius: '12px',
+                                    color: '#57534E',
+                                    fontSize: 12,
+                                    fontWeight: 700,
+                                    textTransform: 'none',
+                                    '&:hover': {
+                                        bgcolor: '#F0EFED',
+                                        borderColor: '#A8A29E'
                                     }
-                                }
-                            }}
-                        >
+                                }}
+                            >
+                                Reset
+                            </Button>
 
-                            <MenuItem value="">Featured</MenuItem>
+                            <Button
+                                fullWidth
+                                onClick={() => setFilterOpen(false)}
+                                sx={{
+                                    height: 49,
+                                    bgcolor: '#292524',
+                                    borderRadius: '12px',
+                                    color: '#FFFFFF',
+                                    fontSize: 12,
+                                    fontWeight: 700,
+                                    textTransform: 'none',
+                                    boxShadow: '0 5px 15px rgba(41,37,36,.12)',
+                                    '&:hover': {
+                                        bgcolor: '#44403C',
+                                        transform: 'translateY(-1px)'
+                                    }
+                                }}
+                            >
+                                Show {filteredProducts.length} Products
+                            </Button>
 
-                            <MenuItem value="createdAt-desc">
-                                Newest Arrivals
-                            </MenuItem>
+                        </Stack>
 
-                            <MenuItem value="price-asc">
-                                Price: Low to High
-                            </MenuItem>
+                    </Box>
 
-                            <MenuItem value="price-desc">
-                                Price: High to Low
-                            </MenuItem>
+                </Box>
 
-                        </Select>
-
-                    </FormControl>
-
-                </Stack>
-
-            </Stack>
-
+            </Drawer>
 
             <Grid container spacing={{ xs: 2, sm: 2.5, md: 3 }}>
 
                 <AnimatePresence mode="popLayout">
 
-                    {!loading && sortedProducts.map((product, index) => (
+                    {!loading && filteredProducts.map((product, index) => (
 
                         <Grid
                             key={product.id}
@@ -295,8 +965,7 @@ export default function ProductList({ products, url, slug }) {
 
             </Grid>
 
-
-            {!loading && sortedProducts.length === 0 && (
+            {!loading && filteredProducts.length === 0 && (
 
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -333,7 +1002,7 @@ export default function ProductList({ products, url, slug }) {
                             color="#A8A29E"
                             sx={{ mt: 1 }}
                         >
-                            Try changing your sorting options.
+                            Try changing your filter options.
                         </Typography>
 
                     </Stack>

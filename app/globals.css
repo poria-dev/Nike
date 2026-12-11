@@ -1,2 +1,173 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
+
+:root {
+    --font-body: 'Inter', sans-serif;
+    --font-display: 'Plus Jakarta Sans', sans-serif;
+
+    --color-text: #292524;
+    --color-background: #FAFAF9;
+}
+
+/* Global */
+
+html,
+body {
+    font-family: var(--font-body);
+    color: var(--color-text);
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Headings */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+}
+
+/* MUI Typography */
+
+.MuiTypography-h1,
+.MuiTypography-h2,
+.MuiTypography-h3,
+.MuiTypography-h4,
+.MuiTypography-h5,
+.MuiTypography-h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.04em;
+}
+
+.MuiTypography-body1,
+.MuiTypography-body2,
+.MuiTypography-caption,
+.MuiTypography-subtitle1,
+.MuiTypography-subtitle2 {
+    font-family: var(--font-body);
+}
+
+/* MUI Components */
+
+.MuiButton-root,
+.MuiIconButton-root,
+.MuiMenuItem-root,
+.MuiInputBase-root,
+.MuiFormLabel-root,
+.MuiChip-root,
+.MuiTab-root,
+.MuiSelect-select {
+    font-family: var(--font-body);
+}
+
+/* Header & Navigation */
+
+header,
+nav {
+    font-family: var(--font-body);
+}
+
+header nav {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+/* Hero & Sliders */
+
+.hero-title,
+.slider-title,
+.section-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1.05;
+}
+
+.hero-description,
+.slider-description {
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.7;
+}
+
+/* Products */
+
+.product-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+}
+
+.product-price {
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+}
+
+.product-category,
+.product-description {
+    font-family: var(--font-body);
+    font-weight: 400;
+}
+
+/* Buttons */
+
+button {
+    font-family: var(--font-body);
+}
+
+.MuiButton-root {
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Footer */
+
+footer {
+    font-family: var(--font-body);
+}
+
+footer h2,
+footer h3,
+footer h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+}
+
+/* Numbers */
+
+.price,
+.quantity,
+.cart-total,
+.product-price {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Mobile Typography */
+
+@media (max-width: 600px) {
+    .hero-title {
+        font-size: clamp(36px, 9vw, 48px);
+    }
+
+    .section-title {
+        font-size: clamp(25px, 6vw, 30px);
+    }
+
+    .product-title {
+        font-size: 15px;
+    }
+
+    .product-price {
+        font-size: 15px;
+    }
+}
